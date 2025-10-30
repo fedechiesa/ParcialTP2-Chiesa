@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Ingreso de números</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+</head>
+<body>
+  <h1>TP2 - Ingresar número</h1>
+  <form id="form">
+    <input type="number" step="any" name="numero" placeholder="Ingrese un número" required />
+    <button type="submit">Enviar</button>
+  </form>
+
+  <pre id="out"></pre>
+
+ <script>
+  const $form = document.getElementById('form');
+  const $out = document.getElementById('out');
+
+  $form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const raw = new FormData($form).get('numero');           
+    const norm = String(raw).trim().replace(',', '.');       
+    const numero = norm === '' ? null : Number(norm);        
+
+    const res = await fetch('/numeros/entrada', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ numero })
+    });
+
+    let json;
+    try { json = await res.json(); } catch { json = { error: 'Respuesta no JSON' }; }
+    $out.textContent = JSON.stringify(json, null, 2);
+    if (res.ok) $form.reset();
+  });
+</script>
+
+</body>
+</html>
